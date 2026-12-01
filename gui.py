@@ -359,6 +359,7 @@ class StudyDeskGUI:
     # READ SENSOR AND UPDATE GUI
     # --------------------------------
 
+    
     def read_sensor(self):
 
         if not self.connected or self.sensor is None:
@@ -366,63 +367,59 @@ class StudyDeskGUI:
 
         try:
 
-            if self.monitoring and self.manager is not None:
+            # If a study session is active, let the
+            # existing manager process the reading.
 
-                # Existing manager reads the sensor,
-                # checks threshold and controls alerts.
+            if self.monitoring and self.manager is not None:
 
                 self.manager.process_reading()
 
-                # Get the latest reading stored
-                # by the existing manager.
-
                 distance = self.manager.last_distance
 
-                if distance is None:
+            else:
 
-                    self.distance_label.config(
-                        text="No reading"
-                    )
+                # When monitoring is not active,
+                # still display live sensor readings.
 
-                    self.status_label.config(
-                        text="Status: Waiting for sensor..."
-                    )
+                distance = self.sensor.read_distance()
 
-                    return
+            # Update the distance display
 
-                # Display distance
+            if distance is not None:
 
                 self.distance_label.config(
                     text=f"{distance:.1f} cm"
                 )
 
-                # Display position status
+                # Update status only during monitoring
 
-                if distance < self.manager.threshold:
+                if self.monitoring and self.manager is not None:
 
-                    self.status_label.config(
-                        text="Too close! Please sit back."
-                    )
+                    if distance < self.manager.threshold:
 
-                else:
+                        self.status_label.config(
+                            text="Too close! Please sit back."
+                        )
 
-                    self.status_label.config(
-                        text="Normal study position"
-                    )
+                    else:
 
-                # Display hardware alert status
+                        self.status_label.config(
+                            text="Normal study position"
+                        )
 
-                if self.manager.alert_active:
+                    # Update hardware alert status
 
-                    self.alert_label.config(
-                        text="Hardware alert: ON"
-                    )
+                    if self.manager.alert_active:
 
-                else:
+                        self.alert_label.config(
+                            text="Hardware alert: ON"
+                        )
 
-                    self.alert_label.config(
-                        text="Hardware alert: OFF"
-                    )
+                    else:
+
+                        self.alert_label.config(
+                            text="Hardware alert: OFF"
+                        )
 
         except (
             ValueError,
@@ -436,13 +433,18 @@ class StudyDeskGUI:
                 str(error)
             )
 
-        # Schedule the next GUI update.
-        # This keeps Tkinter responsive.
+        finally:
 
-        self.root.after(
-            200,
-            self.read_sensor
-        )
+            # Always schedule the next reading.
+            # A missing or invalid reading must not
+            # stop the GUI's sensor polling loop.
+
+            if self.connected:
+                self.root.after(
+                    200,
+                    self.read_sensor
+                )
+
 
     # --------------------------------
     # CLOSE APPLICATION

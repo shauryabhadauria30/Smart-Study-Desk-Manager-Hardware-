@@ -2,6 +2,8 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 import serial
+import os
+from pathlib import Path
 
 from sensors import UltrasonicSensor
 from alerts import LEDAlert
@@ -15,7 +17,8 @@ class StudyDeskGUI:
         self.root = root
 
         self.root.title("Smart Study Desk Manager")
-        self.root.geometry("420x430")
+        self.root.geometry("500x620")
+        self.root.minsize(500, 620)
         self.root.resizable(False, False)
 
         # Existing project components
@@ -186,6 +189,21 @@ class StudyDeskGUI:
             padx=8
         )
 
+        # View session history button
+
+        self.history_button = ttk.Button(
+            button_frame,
+            text="View Session History",
+            command=self.open_session_history
+        )
+
+        self.history_button.grid(
+            row=1,
+            column=0,
+            columnspan=2,
+            pady=8
+        )
+
         self.stop_button.config(state="disabled")
 
         note = ttk.Label(
@@ -274,6 +292,7 @@ class StudyDeskGUI:
 
     def start_monitoring(self):
 
+        
         if not self.connected or self.manager is None:
             messagebox.showwarning(
                 "Warning",
@@ -306,7 +325,11 @@ class StudyDeskGUI:
 
         self.manager.start_session()
 
+        
+
         self.monitoring = True
+
+        
 
         self.start_button.config(
             state="disabled"
@@ -358,6 +381,40 @@ class StudyDeskGUI:
     # --------------------------------
     # READ SENSOR AND UPDATE GUI
     # --------------------------------
+
+
+    def open_session_history(self):
+
+        # Locate the CSV file inside the project folder
+        project_folder = Path(__file__).resolve().parent
+
+        history_file = (
+            project_folder
+            / "data"
+            / "session_history.csv"
+        )
+
+        # Check whether the file exists
+        if not history_file.exists():
+
+            messagebox.showinfo(
+                "Session History",
+                "No session history found yet.\n"
+                "Complete a study session first."
+            )
+
+            return
+
+        # Open the CSV using the default Windows application
+        try:
+            os.startfile(str(history_file))
+
+        except OSError as error:
+
+            messagebox.showerror(
+                "Error",
+                f"Could not open session history:\n{error}"
+            )
 
     
     def read_sensor(self):

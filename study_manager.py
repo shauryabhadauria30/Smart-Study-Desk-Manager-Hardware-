@@ -65,6 +65,7 @@ class StudyDeskManager:
         )
 
     def process_reading(self):
+        print("DEBUG: process_reading() called")
         if self.session is None or not self.session.is_active():
             return
 

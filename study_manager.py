@@ -18,6 +18,7 @@ class StudyDeskManager:
 
         self.threshold = threshold
         self.warning_delay = warning_delay
+        self.last_distance = None
 
         self.session = None
 
@@ -68,6 +69,7 @@ class StudyDeskManager:
             return
 
         distance = self.sensor.read_distance()
+        self.last_distance = distance
 
         if distance is None:
             # Don't treat invalid data as a genuine distance.

@@ -90,4 +90,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import tkinter as tk
+    from gui import StudyDeskGUI
+
+    root = tk.Tk()
+    app = StudyDeskGUI(root)
+    root.mainloop()

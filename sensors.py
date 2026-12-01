@@ -124,4 +124,3 @@ class SimulatedSensor(Sensor):
             self.index = 0
 
         return distance
-    dfhgf
